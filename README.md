@@ -21,6 +21,7 @@ Every input, feature and routing weight at forecast time *t* uses readings up to
 | `cadence/episodes.py` | Exploratory: low-glucose episodes with a warning in the hour before or exactly on time, and false warnings. A bootstrap resample without any episode in a cohort skips that cohort |
 | `cadence/limits.py` | Exploratory: the same counts for other warning limits, and the share warned at the false-warning rate of N-BEATS |
 | `cadence/level.py` | Exploratory: N-BEATS that also receives the last reading itself, not only differences from it |
+| `cadence/landscape.py` | Graphical abstract only: error against a constant weight of persistence |
 | `cadence/glam_late.py`, `cadence/glam_status.py` | Second GLAM window; counts by later gestational diabetes |
 | `cadence/run_all.sh`, `cadence/release_tables.py` | Every step in order; aggregated files for numbers of the text |
 | `cadence/treatment_share.py`, `cadence/prior_weight.py` | Share of readings after randomisation; weight of the prior in practice |
@@ -59,7 +60,7 @@ cd cadence
 bash run_all.sh /absolute/path/to/RAW /absolute/path/to/WORK 3 4     # 3 jobs at a time, 4 threads each
 ```
 
-`run_all.sh` lists every step in order, and each step can be run on its own. The tests need no data: `python test_causality.py` and `python test_isolation.py`. The overview figure is made with `xelatex fig_overview.tex` in `figures/`, and the graphical abstract with `fig_graphical_abstract.py`.
+`run_all.sh` lists every step in order, and each step can be run on its own. The tests need no data: `python test_causality.py` and `python test_isolation.py`. The overview figure is made with `xelatex fig_overview.tex` in `figures/`; `fig_graphical_abstract.py` draws the graphical abstract after `landscape.py`.
 
 ### Where the numbers of the article come from
 
@@ -79,6 +80,7 @@ bash run_all.sh /absolute/path/to/RAW /absolute/path/to/WORK 3 4     # 3 jobs at
 | Participants, windows, weeks of gestation | `test_windows.csv`, `origins.csv`, `treatment_share.csv`, `glam_weeks.csv`, `glam_status.csv` | `secondary.py`, `release_tables.py`, `treatment_share.py`, `glam_status.py` |
 | Individuals and mean weights | `individuals.csv`, `better_expert_counts.csv`, `weights.csv` | `release_tables.py` |
 | Pooled N-BEATS in the reference of the regret | `regret_three_forecasters.csv` | `release_tables.py` |
+| Graphical abstract, curves and symbols | `landscape.csv`, `landscape_router.csv` | `landscape.py` |
 | First run, before the audit | `first_run_worst_case.csv` | `release_tables.py` with a third argument. The data and code of that run are not part of the release, so this file cannot be made again. The check on the size of the last mini-batch (Section 3.6) used the data of that run; its values are in the log |
 
 Small numerical differences between machines and library versions are expected. `results_summary/` is a copy of the aggregated files in `WORK/analysis` and holds the numbers used in the paper.

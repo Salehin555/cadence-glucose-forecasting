@@ -29,6 +29,8 @@ python glam_status.py "$RAW" "$CSV" "$RES" "$ANA" "$ANA/glam_status.csv"
 python treatment_share.py "$RAW" "$CSV" "$ANA/treatment_share.csv"
 python prior_weight.py "$CSV" "$ANA/prior_weight.csv"
 python release_tables.py "$RES" "$ANA"
+python landscape.py --data "$CSV" --forecasts "$W/forecasts" --results "$RES" --analysis "$ANA"
 cd ../figures
 python fig_cohorts.py "$CSV" "$FIG/fig_cohorts.pdf"
 python fig_results.py "$ANA" "$FIG"
+python fig_graphical_abstract.py "$ANA" "$RES" "$FIG/Graphical_Abstract.pdf"
