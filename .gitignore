@@ -1,0 +1,7 @@
+__pycache__/
+*.csv
+*.zip
+RAW/
+CSV/
+RESULTS/
+!results_summary/*.csv

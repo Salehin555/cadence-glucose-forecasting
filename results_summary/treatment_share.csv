@@ -1,0 +1,6 @@
+cohort,participants,with_date,readings,after_randomisation,median_days_from_randomisation_to_window_start,q05,q95
+Replace-BG,226,226,434683,0.0125,-69.5,-127.9,-27.2
+FLAIR,113,113,217510,0.2815,-14.8,-32.6,-13.5
+DCLP3,168,168,323808,0.379,-14.5,-14.9,-11.8
+DCLP5,101,101,193726,0.5373,-13.0,-111.6,0.9
+IOBP2,440,440,843713,0.7432,-0.4,-112.8,13.6

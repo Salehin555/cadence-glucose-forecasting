@@ -1,0 +1,99 @@
+\documentclass[border=0pt]{standalone}
+% build with xelatex. All curves are schematic.
+\usepackage{amsmath,newtxmath}\usepackage{fontspec}\setmainfont{Times New Roman}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,calc,backgrounds,patterns}
+\definecolor{pa}{HTML}{EDF4FD}\definecolor{pb}{HTML}{FFF6EF}\definecolor{pc}{HTML}{F4F2FD}\definecolor{pd}{HTML}{EDF8EF}
+\definecolor{nb}{HTML}{F47230}\definecolor{pers}{HTML}{257DE0}\definecolor{ye}{HTML}{F2A600}\definecolor{ma}{HTML}{EE7FAC}\definecolor{vi}{HTML}{6A4CE2}\definecolor{gr}{HTML}{008A17}\definecolor{aq}{HTML}{00B894}\definecolor{sl}{HTML}{7D93B5}\definecolor{tg}{HTML}{B3123F}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,text=black,font=\fontsize{9}{10.6}\selectfont,line cap=round,line join=round,
+ ax/.style={draw=black,line width=.6pt,-{Stealth[length=3.6pt,width=3.2pt]}},
+ flow/.style={draw=black,line width=.85pt,-{Stealth[length=4.6pt,width=4pt]},rounded corners=3pt},
+ cur/.style={line width=1.5pt}, tag/.style={anchor=north west,font=\fontsize{11}{13}\selectfont\bfseries,inner sep=0pt},
+ lab/.style={inner sep=1pt,align=center}, declare function={g(\x,\m,\s)=exp(-((\x-\m)/\s)^2);}]
+\begin{scope}[on background layer]
+ \fill[pa,rounded corners=6pt] (0,5.15) rectangle (5.75,10.3); \fill[pb,rounded corners=6pt] (5.95,5.15) rectangle (13.1,10.3);
+ \fill[pc,rounded corners=6pt] (0,0) rectangle (8.75,4.95);     \fill[pd,rounded corners=6pt] (8.95,0) rectangle (13.1,4.95);
+\end{scope}
+\node[tag] at (.15,10.15) {a}; \node[tag] at (6.1,10.15) {b}; \node[tag] at (.15,4.8) {c}; \node[tag] at (9.1,4.8) {d};
+
+% ---------------------------------------------------------------- a: what is visible at the origin
+\begin{scope}[shift={(.55,6.75)}]
+ \fill[ye!30] (1.35,0) rectangle (3.15,2.75); \fill[pattern=north east lines,pattern color=black!28] (3.15,0) rectangle (4.85,2.75);
+ \draw[ax] (0,0)--(5.05,0); \draw[ax] (0,0)--(0,3.0); \node[lab,rotate=90,anchor=south] at (-.05,1.4) {glucose};
+ \draw[black!55,line width=.7pt] plot[smooth,tension=.6] coordinates {(.12,1.05)(.42,1.5)(.72,2.05)(1.02,1.72)(1.32,1.15)(1.62,.85)(1.92,.92)(2.22,1.2)(2.52,1.56)(2.82,1.84)(3.15,1.98)};
+ \foreach \x/\y in {.12/1.05,.27/1.27,.42/1.5,.57/1.85,.72/2.05,.87/1.95,1.02/1.72,1.17/1.42,1.32/1.15,1.47/.97,1.62/.85,1.77/.85,1.92/.92,2.07/1.04,2.22/1.2,2.37/1.38,2.52/1.56,2.67/1.72,2.82/1.84,2.98/1.93} \fill[black] (\x,\y) circle (1.15pt);
+ \draw[pers,cur,dash pattern=on 3.2pt off 2.4pt] (3.15,1.98)--(4.6,1.98); \draw[nb,cur,dash pattern=on 3.2pt off 2.4pt] plot[smooth] coordinates {(3.15,1.98)(3.5,2.16)(3.9,2.4)(4.6,2.6)};
+ \foreach \x/\y in {3.5/2.16,3.87/2.38,4.6/2.6} \fill[nb] (\x,\y) circle (1.9pt);
+ \foreach \x in {3.5,3.87,4.6} \fill[pers] (\x,1.98) circle (1.9pt);
+ \node[lab,anchor=north] at (4.08,1.86) {persistence}; \node[lab,anchor=south] at (4.18,2.7) {N-BEATS};
+ \draw[black,line width=.9pt] (3.15,0)--(3.15,2.95); \fill[black] (3.15,1.98) circle (2.2pt); \node[lab,anchor=south] at (3.15,2.95) {origin $t$};
+ \foreach \x/\l in {3.5/15,3.87/30,4.6/60} {\draw[line width=.6pt] (\x,0)--(\x,-.07); \node[lab,anchor=north] at (\x,-.08) {\l};}
+ \node[lab,anchor=north] at (4.05,-.42) {lead time, min}; \node[lab,fill=pa,inner sep=1.5pt] at (4.03,.42) {not used};
+\end{scope}
+\draw[line width=.7pt] (1.93,6.66)--(1.93,6.56)--(3.64,6.56)--(3.64,6.66); \draw[line width=.7pt] (.6,5.98)--(.6,5.88)--(3.64,5.88)--(3.64,5.98);
+\node[lab,anchor=north] at (2.55,6.5) {context $\textbf{x}_t$, 4 h}; \node[lab,anchor=north] at (2.12,5.82) {profile $\textbf{z}_t$, all readings up to $t$};
+
+% ---------------------------------------------------------------- b: two experts, one weight
+\begin{scope}[shift={(7.35,8.55)}]   % persistence
+ \draw[ax] (0,0)--(1.75,0); \draw[ax] (0,0)--(0,1.0); \draw[black!55,line width=.8pt] plot[smooth] coordinates {(.08,.25)(.35,.6)(.65,.42)(.95,.62)}; \draw[pers,cur] (.95,.62)--(1.6,.62); \fill[black] (.95,.62) circle (1.7pt);
+ \node[lab,anchor=south] at (.95,1.0) {\textbf{Persistence} $\hat y^{\textnormal{P}}=x_t$};
+\end{scope}
+\begin{scope}[shift={(7.02,6.98)}]   % N-BEATS: doubly residual stack
+ \foreach \i in {0,...,5} {\fill[nb!55,draw=nb!80!black,line width=.6pt,rounded corners=1.2pt] (.16+\i*.37,0) rectangle +(.22,.62);}
+ \draw[line width=.6pt] (-.06,.31)--(.15,.31); \foreach \i in {0,...,4} \draw[line width=.6pt] (.38+\i*.37,.31)--+(.15,0);
+ \foreach \i in {0,...,4} \draw[line width=.55pt] (.07+\i*.37,.31)|-(.45+\i*.37,.78)--(.45+\i*.37,.31);
+ \foreach \i in {0,...,5} \draw[line width=.55pt] (.27+\i*.37,0)--(.27+\i*.37,-.17); \draw[line width=.7pt] (.27,-.17)--(2.35,-.17);
+ \node[lab,anchor=north] at (1.12,-.2) {\textbf{N-BEATS} $\hat y^{\textnormal{N}}=f\textnormal{(}\textbf{x}_t\textnormal{)}$};
+\end{scope}
+\node[circle,draw=black,fill=white,line width=.85pt,minimum size=.6cm,inner sep=0pt] (m) at (10.55,8.0) {$\boldsymbol{+}$};
+\draw[flow] (9.2,9.17)-|(m.north); \draw[flow] (9.37,6.81)-|(m.south);
+\node[lab,anchor=west] at (10.62,8.78) {$\times\,\alpha_h$}; \node[lab,anchor=west] at (10.62,7.2) {$\times\,\textnormal{(1}-\alpha_h\textnormal{)}$};
+\node[lab] (o) at (12.15,8.0) {forecast\\$\hat y_{t+h}$}; \draw[flow] (m)--(11.5,8.0);
+\draw[flow] (6.12,8.0)--(6.42,8.0)|-(7.2,9.05); \draw[flow] (6.12,8.0)--(6.42,8.0)|-(6.98,7.29); \node[lab,anchor=south] at (6.2,8.06) {$\textbf{x}_t$};
+\begin{scope}[shift={(8.35,5.68)}]
+ \shade[left color=nb,right color=pers,rounded corners=2pt] (0,-.09) rectangle (3.6,.09); \fill[black] (1.5,0) circle (3pt); \draw[white,line width=.9pt] (1.5,0) circle (3.3pt);
+ \node[lab,anchor=north] at (1.5,-.12) {weight $\alpha_h$}; \node[lab,anchor=east] at (-.08,0) {N-BEATS \,0}; \node[lab,anchor=west] at (3.66,0) {1};
+ \node[lab,anchor=north east] at (4.55,-.12) {persistence};
+\end{scope}
+
+% ---------------------------------------------------------------- c: weights inferred from the profile
+\node[lab,anchor=west] at (.55,4.67) {Rule fixed before use};
+\foreach \i/\n/\k in {0/Fixed blend/aq,1/Source gate/ye,2/Unseen-target\\gate/ma,3/Informed gate/vi}{
+ \begin{scope}[shift={(.75+\i*2.02,1.62)}]
+  \draw[ax] (0,0)--(1.78,0); \draw[ax] (0,0)--(0,1.85); \node[lab,anchor=center] at (.88,2.42) {\n};
+  \foreach \y in {0,1.6} \draw[line width=.6pt] (0,\y)--(-.06,\y);
+ \end{scope}}
+\node[lab,anchor=east] at (.68,1.62) {0}; \node[lab,anchor=east] at (.68,3.22) {1}; \node[lab,anchor=east] at (.62,2.42) {$\alpha_h$};
+\begin{scope}[shift={(.75,1.62)}] \draw[aq,cur] (.05,.62)--(1.62,.62); \end{scope}
+\begin{scope}[shift={(2.77,1.62)}] \draw[ye,cur] plot[domain=.92:1.62,samples=20] (\x,{.44-.22*(\x-1.1)}); \draw[ye,cur,dash pattern=on 2.6pt off 2.2pt] plot[domain=.05:.92,samples=30] (\x,{.4796-.22*(\x-.92)-.42*(.92-\x)^2}); \end{scope}
+\begin{scope}[shift={(4.79,1.62)}] \draw[ma,cur] plot[domain=.66:1.62,samples=30] (\x,{.2+.72/(1+exp(5.2*(\x-.66)))}); \draw[ma,cur,dash pattern=on 2.6pt off 2.2pt] plot[domain=.05:.66,samples=30] (\x,{.2+.72/(1+exp(5.2*(\x-.66)))}); \end{scope}
+\begin{scope}[shift={(6.81,1.62)}] \draw[vi,cur] plot[domain=.05:1.62,samples=40] (\x,{.18+1.36/(1+exp(9*(\x-.58)))}); \end{scope}
+% densities of the cohorts a router has seen (filled) and of the target (outline, or filled once seen)
+\foreach \i in {0,...,3}{\begin{scope}[shift={(.75+\i*2.02,.86)}]
+  \ifnum\i<2 \fill[sl!75] plot[domain=.8:1.55,samples=40] (\x,{.62*g(\x,1.18,.14)}) -- cycle; \else
+   \foreach \m/\s in {.88/.12,1.05/.15,1.18/.13,1.34/.13} \fill[sl,opacity=.45] plot[domain=\m-2.4*\s:\m+2.4*\s,samples=40] (\x,{.62*g(\x,\m,\s)}) -- cycle; \fi
+  \ifnum\i=3 \fill[tg!70] plot[domain=.08:.52,samples=40] (\x,{.62*g(\x,.3,.09)}) -- cycle; \else \draw[tg,line width=1pt,dash pattern=on 2pt off 1.4pt] plot[domain=.08:.52,samples=40] (\x,{.62*g(\x,.3,.09)}); \fi
+  \draw[line width=.6pt] (0,0)--(1.66,0);
+ \end{scope}}
+\node[lab,anchor=north] at (4.4,.8) {glucose variability of the person};
+\begin{scope}[shift={(.6,.23)}]
+ \fill[sl!75] (0,-.08) rectangle (.3,.1); \node[lab,anchor=west] at (.36,0) {cohort used for tuning}; \fill[tg!70] (3.62,-.08) rectangle (3.92,.1); \node[lab,anchor=west] at (3.98,0) {target, used}; \draw[tg,line width=1pt,dash pattern=on 2pt off 1.4pt] (5.78,-.08) rectangle (6.08,.1); \node[lab,anchor=west] at (6.14,0) {target, unseen};
+\end{scope}
+
+% ---------------------------------------------------------------- d: weights learned from own errors
+\node[lab,anchor=west] at (9.45,4.67) {Weight learned during use};
+\begin{scope}[shift={(9.65,2.92)}]
+ \fill[pattern=north east lines,pattern color=black!28] (2.75,0) rectangle (3.15,1.3);
+ \draw[ax] (0,0)--(3.35,0); \draw[ax] (0,0)--(0,1.5); \node[lab,rotate=90,anchor=south] at (-.05,.68) {past error};
+ \foreach \x/\p/\n/\o in {.15/.42/.8/18,.4/.3/.55/22,.65/.6/.95/27,.9/.35/.85/33,1.15/.22/.62/40,1.4/.5/1.05/49,1.65/.3/.7/60,1.9/.42/1.0/72,2.15/.25/.6/85,2.4/.38/.9/100}{
+  \draw[nb!\o!pd,line width=1.6pt] (\x-.045,0)--(\x-.045,\n); \fill[nb!\o!pd] (\x-.045,\n) circle (1.7pt); \draw[pers!\o!pd,line width=1.6pt] (\x+.055,0)--(\x+.055,\p); \fill[pers!\o!pd] (\x+.055,\p) circle (1.7pt);}
+ \draw[line width=.9pt] (2.75,0)--(2.75,1.33); \node[lab,anchor=west] at (2.8,1.42) {$t$}; \node[lab,anchor=north] at (1.4,-.05) {older \quad weight $w_s$ \quad recent};
+\end{scope}
+\begin{scope}[shift={(9.65,.62)}]
+ \draw[ax] (0,0)--(3.35,0); \draw[ax] (0,0)--(0,1.55); \foreach \y/\l in {0/0,1.3/1} {\draw[line width=.6pt] (0,\y)--(-.06,\y); \node[lab,anchor=east] at (-.08,\y) {\l};} \node[lab,anchor=east] at (-.1,.7) {$\alpha_h$};
+ \draw[aq,line width=1.1pt,dash pattern=on 2.6pt off 2.2pt] (0,.42)--(3.15,.42); \draw[gr,cur] plot[domain=0:2.75,samples=50] (\x,{.42+.8*(1-exp(-(\x)^1.6/1.15))+.02*sin(\x*520)}); \fill[gr] (2.75,1.2) circle (2.2pt);
+ \node[lab,anchor=north east] at (3.2,.47) {fixed blend $\alpha_h^{0}$}; \node[lab,anchor=north] at (1.65,-.1) {days of use};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

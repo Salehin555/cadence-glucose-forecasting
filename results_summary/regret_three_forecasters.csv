@@ -1,0 +1,7 @@
+horizon,persistence,nbeats,nbeats_pooled,fixed_blend,online_router,sources
+15,2.0432,2.8171,0.5734,2.7205,1.974,all seven
+30,2.7125,5.3466,1.3902,5.1987,2.4905,all seven
+60,2.7732,6.1678,2.0822,5.879,2.2402,all seven
+15,2.0432,2.8105,0.5734,2.7205,0.3997,six diabetes cohorts
+30,2.7125,5.1326,1.3902,4.3395,0.56,six diabetes cohorts
+60,2.7732,6.1678,2.0822,4.5383,0.3187,six diabetes cohorts
